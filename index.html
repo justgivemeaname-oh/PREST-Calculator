@@ -89,11 +89,15 @@
     background:rgba(18,184,134,0.08);
     color:#087f5b;
   }
-  .risk-pill.intermediate{
+  .risk-pill.moderate{
+    background:rgba(47,111,237,0.10);
+    color:#2948c2;
+  }
+  .risk-pill.high{
     background:rgba(255,176,0,0.12);
     color:#ad6800;
   }
-  .risk-pill.high{
+  .risk-pill.veryhigh{
     background:rgba(230,82,82,0.12);
     color:#c92a2a;
   }
@@ -134,7 +138,7 @@
 
   .note{color:var(--muted); font-size:12px; line-height:1.5;}
 
-  /* chart row 밀착 */
+  
   #output .row.chart-row{
     padding-top:0;
     padding-bottom:0;
@@ -218,11 +222,11 @@
       <div class="risk-prob-grid">
         <div class="risk-card">
           <div class="card-title">Risk stratification</div>
-          <div id="riskPill" class="risk-pill low">Low risk (PREST 0–4)</div>
+          <div id="riskPill" class="risk-pill low">Low risk (PREST 0–2)</div>
           <ul id="riskDetails" class="risk-points">
-            <li>Non-response rate: &lt;10%</li>
-            <li>Standard IVMP protocol</li>
-            <li>Routine monitoring</li>
+            <li>Observed non-response: 3.8% (1/26)</li>
+            <li>Standard IVGC</li>
+            <li>Routine follow-up</li>
           </ul>
         </div>
 
@@ -272,7 +276,7 @@
             <tbody></tbody>
           </table>
           <div class="note" style="margin-top:8px;">
-            Cohort-derived values (n=89). External validation recommended.
+            Cohort-derived values (development cohort, n = 89). Risk categories: low 0–2, moderate 3–4, high 5–6, very high ≥7. External validation recommended.
           </div>
         </div>
       </div>
@@ -310,34 +314,35 @@
   });
 
   // === Risk & probability ===
+  // Risk categories as in the manuscript (Fig. 5, Table S6).
+  // Observed non-response rates are from the development cohort (n = 89).
+  const RISK_BANDS = [
+    { max: 2, cls: "low",      label: "Low risk (PREST 0–2)",
+      rate: "3.8% (1/26)",
+      advice: ["Standard IVGC", "Routine follow-up"] },
+    { max: 4, cls: "moderate", label: "Moderate risk (PREST 3–4)",
+      rate: "9.1% (2/22)",
+      advice: ["Standard IVGC", "Routine follow-up"] },
+    { max: 6, cls: "high",     label: "High risk (PREST 5–6)",
+      rate: "25.0% (6/24)",
+      advice: ["IVGC with closer monitoring",
+               "Early reassessment of response"] },
+    { max: 8, cls: "veryhigh", label: "Very high risk (PREST ≥7)",
+      rate: "58.8% (10/17)",
+      advice: ["Closer monitoring during IVGC",
+               "Earlier consideration of other options (e.g., teprotumumab, tocilizumab, rituximab, mycophenolate, or orbital radiotherapy) according to guidelines and local availability"] }
+  ];
+
   function updateRisk(score){
     const pill = document.getElementById("riskPill");
     const details = document.getElementById("riskDetails");
+    const band = RISK_BANDS.find(b => score <= b.max);
 
-    if(score <= 4){
-      pill.textContent = "Low risk (PREST 0–4)";
-      pill.className = "risk-pill low";
-      details.innerHTML = `
-        <li>Non-response rate: &lt;10%</li>
-        <li>Standard IVMP protocol</li>
-        <li>Routine monitoring</li>`;
-    }
-    else if(score <= 6){
-      pill.textContent = "Intermediate risk (PREST 5–6)";
-      pill.className = "risk-pill intermediate";
-      details.innerHTML = `
-        <li>Non-response rate: 25–35%</li>
-        <li>IVMP with close monitoring</li>
-        <li>Early assessment at 4 weeks</li>`;
-    }
-    else{
-      pill.textContent = "High risk (PREST ≥7)";
-      pill.className = "risk-pill high";
-      details.innerHTML = `
-        <li>Non-response rate: &gt;55%</li>
-        <li>Consider alternative therapy</li>
-        <li>Radiotherapy, biologics, or combination</li>`;
-    }
+    pill.textContent = band.label;
+    pill.className = "risk-pill " + band.cls;
+    details.innerHTML =
+      `<li>Observed non-response: ${band.rate}</li>` +
+      band.advice.map(a => `<li>${a}</li>`).join("");
   }
 
   function updateProbability(score){
