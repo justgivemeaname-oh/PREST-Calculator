@@ -234,7 +234,7 @@
           <div class="card-title">Calibrated probability of non-response</div>
           <div id="nonRespProb" class="prob-value">0.0%</div>
           <div class="prob-caption">
-            Probability (non-response) = 1 / (1 + exp( −(−2.86 + 0.51 × PREST_Score) ))
+            Probability (non-response) = 1 / (1 + exp( −(−4.26 + 0.58 × PREST_Score) ))
           </div>
         </div>
       </div>
@@ -346,7 +346,7 @@
   }
 
   function updateProbability(score){
-    const logit = -2.86 + 0.51 * score;
+    const logit = -4.26 + 0.58 * score;
     const p = 1 / (1 + Math.exp(-logit));
     document.getElementById("nonRespProb").textContent = (p*100).toFixed(1) + "%";
   }
